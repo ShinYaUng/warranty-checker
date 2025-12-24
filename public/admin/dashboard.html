@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container container-medium">
+    <h2>📊 Admin Dashboard</h2>
+
+    <div class="nav-links">
+      <a href="/admin/models.html">📦 Models</a>
+      <span>|</span>
+      <a href="/admin/customers.html">👥 ลูกค้า</a>
+      <span>|</span>
+      <a href="/admin/serials.html">🔢 รายการสินค้า</a>
+      <span>|</span>
+      <a href="/admin/import.html">📥 Import Excel</a>
+      <span>|</span>
+      <a href="/check.html" target="_blank">🔍 หน้าตรวจสอบ</a>
+    </div>
+
+    <div class="stats-grid">
+      <div class="card">
+        <div class="card-header">🖨️ Printers</div>
+        <div id="printersCount" class="card-value">-</div>
+      </div>
+      <div class="card">
+        <div class="card-header">📦 Models</div>
+        <div id="modelsCount" class="card-value">-</div>
+      </div>
+    </div>
+
+    <hr>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+      <button id="btnRefresh">🔄 Refresh</button>
+      <button id="btnLogout" class="btn-danger">🚪 Logout</button>
+    </div>
+    <pre id="msg"></pre>
+
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    async function loadStats() {
+      document.getElementById("msg").textContent = "⏳ Loading...";
+      const r = await adminGetStats();
+      if (!r.ok) {
+        document.getElementById("msg").textContent = JSON.stringify(r, null, 2);
+        if (r.error === "UNAUTHORIZED") location.href = "/admin/login.html";
+        return;
+      }
+      document.getElementById("printersCount").textContent = r.data.printers.toLocaleString();
+      document.getElementById("modelsCount").textContent = r.data.models.toLocaleString();
+      document.getElementById("msg").textContent = "✅ โหลดข้อมูลสำเร็จ";
+    }
+
+    document.getElementById("btnRefresh").onclick = loadStats;
+    document.getElementById("btnLogout").onclick = async () => {
+      await adminLogout();
+      location.href = "/admin/login.html";
+    };
+
+    loadStats();
+  </script>
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Edit Serial</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container container-medium">
+    <a href="/admin/serials.html" style="position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; transition: all 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="กลับไปหน้า Serial Registry">✕</a>
+    <h2>📋 รายละเอียดสินค้า</h2>
+
+    <div id="loading" class="card">
+      <div style="text-align: center; padding: 20px;">
+        <div class="loading" style="width: 32px; height: 32px; margin: 0 auto;"></div>
+        <p class="mt-2">กำลังโหลดข้อมูล...</p>
+      </div>
+    </div>
+
+    <div id="editBox" class="edit-box hidden">
+      <!-- รายละเอียด -->
+      <div style="background: #f8fafc; padding: 24px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+          <div>
+            <div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">ID</div>
+            <div id="dId" style="font-size: 18px; font-weight: 600; color: #334155;"></div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">หมายเลขเครื่อง</div>
+            <div id="dSerial" style="font-size: 18px; font-weight: 600; color: #0f172a;"></div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">Model ID</div>
+            <div id="dModelId" style="font-size: 18px; font-weight: 600; color: #334155;"></div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">Customer ID</div>
+            <div id="dCustomerId" style="font-size: 18px; font-weight: 600; color: #334155;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-bottom: 20px;">
+        <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
+          <div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">SKU Bambu</div>
+          <div id="dSkuBambu" style="font-size: 15px; font-weight: 500; color: #1e293b;"></div>
+        </div>
+        <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
+          <div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">SKU 3D</div>
+          <div id="dSku3d" style="font-size: 15px; font-weight: 500; color: #1e293b;"></div>
+        </div>
+        <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
+          <div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">วันที่ขาย</div>
+          <div id="dSoldAt" style="font-size: 15px; font-weight: 500; color: #1e293b;"></div>
+        </div>
+        <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
+          <div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">จำนวนวันประกัน</div>
+          <div id="dWarrantyDays" style="font-size: 15px; font-weight: 500; color: #1e293b;"></div>
+        </div>
+      </div>
+
+      <div id="dNoteBox" style="background: #fffbeb; padding: 16px; border-radius: 8px; border: 1px solid #52c735; margin-bottom: 20px; display: none;">
+        <div style="font-size: 12px; color: #92400e; margin-bottom: 4px; font-weight: 600;">รายละเอียดเพิ่มเติม</div>
+        <div id="dNote" style="font-size: 14px; color: #78350f; white-space: pre-wrap; line-height: 1.6;"></div>
+      </div>
+
+      <!-- ปุ่มแก้ไข -->
+      <div style="margin-bottom: 20px;">
+        <button id="btnShowEdit" onclick="showEditForm()" style="background: #3b82f6; color: white; padding: 12px 24px; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; width: 100%; transition: all 0.2s;" onmouseover="this.style.background='#2563eb'" onmouseout="this.style.background='#3b82f6'">
+          ✏️ แก้ไขข้อมูล
+        </button>
+      </div>
+
+      <!-- ฟอร์มแก้ไข (ซ่อนไว้) -->
+      <div id="editForm" style="display: none;">
+        <div style="background: #f1f5f9; padding: 20px; border-radius: 8px; border: 2px solid #cbd5e1; margin-bottom: 20px;">
+          <h3 style="color: #334155; margin: 0 0 20px 0; font-size: 18px;">แก้ไขข้อมูล</h3>
+
+          <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px;">
+              หมายเลขเครื่อง (Serial Number) <span style="color: #dc2626;">*</span>
+            </label>
+            <input id="eSerial" type="text" placeholder="ระบุหมายเลขเครื่อง" required style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px;">
+              Model <span style="color: #dc2626;">*</span>
+            </label>
+            <select id="eModel" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;"></select>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px;">
+              ลูกค้า (Customer)
+            </label>
+            <select id="eCustomer" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+              <option value="">-- ไม่ระบุ --</option>
+            </select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div>
+              <label style="display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px;">SKU Bambu</label>
+              <input id="eSkuBambu" type="text" placeholder="ระบุ SKU Bambu" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+            </div>
+            <div>
+              <label style="display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px;">SKU 3D</label>
+              <input id="eSku3d" type="text" placeholder="ระบุ SKU 3D" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+            </div>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px;">วันที่ขาย</label>
+            <input id="eSold" type="date" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+            <div style="font-size: 12px; color: #64748b; margin-top: 4px;">
+              ถ้าไม่ระบุ ประกันจะยังไม่เริ่มนับ
+            </div>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px;">จำนวนวันประกัน (Override)</label>
+            <input id="eOverride" type="number" placeholder="เว้นว่างเพื่อใช้ค่า default จาก model" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+            <div style="font-size: 12px; color: #64748b; margin-top: 4px;">
+              ใช้สำหรับกรณีพิเศษที่ต้องการ override ค่า default
+            </div>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px;">รายละเอียดเพิ่มเติม</label>
+            <textarea id="eNote" rows="4" placeholder="บันทึกข้อมูลเพิ่มเติม" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; resize: vertical;"></textarea>
+          </div>
+
+          <div id="eMsg" class="alert alert-error hidden"></div>
+          
+          <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <button id="btnSave" style="flex: 1; background: #10b981; color: white; padding: 12px; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#059669'" onmouseout="this.style.background='#10b981'">
+              💾 บันทึก
+            </button>
+            <button onclick="hideEditForm()" style="flex: 1; background: #64748b; color: white; padding: 12px; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#475569'" onmouseout="this.style.background='#64748b'">
+              ยกเลิก
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="errorBox" class="card hidden" style="border-color: var(--danger);">
+      <h3 style="margin-top: 0; color: var(--danger);">❌ เกิดข้อผิดพลาด</h3>
+      <p id="errorMsg"></p>
+      <button onclick="location.href='/admin/serials.html'" class="mt-2">← กลับไปหน้า Serial Registry</button>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const serialId = urlParams.get('id');
+
+    if (!serialId) {
+      showError('ไม่พบ ID ของ Serial');
+    } else {
+      loadSerialData(serialId);
+    }
+
+    function showEditForm() {
+      document.getElementById('editForm').style.display = 'block';
+      document.getElementById('btnShowEdit').style.display = 'none';
+      // Scroll to form
+      document.getElementById('editForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function hideEditForm() {
+      document.getElementById('editForm').style.display = 'none';
+      document.getElementById('btnShowEdit').style.display = 'block';
+      document.getElementById('eMsg').classList.add('hidden');
+    }
+
+    function showError(msg) {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('editBox').classList.add('hidden');
+      document.getElementById('errorBox').classList.remove('hidden');
+      document.getElementById('errorMsg').textContent = msg;
+    }
+
+    async function loadSerialData(id) {
+      const r = await adminGetSerial(id);
+      
+      if (!r.ok) {
+        if (r.error === "UNAUTHORIZED") {
+          location.href = "/admin/login.html";
+          return;
+        }
+        showError(r.error || 'ไม่สามารถโหลดข้อมูลได้');
+        return;
+      }
+
+      const p = r.data.printer;
+      const models = r.data.models;
+
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('editBox').classList.remove('hidden');
+      
+      // แสดงรายละเอียด
+      document.getElementById('dId').textContent = p.id;
+      document.getElementById('dSerial').textContent = p.serial_number;
+      document.getElementById('dModelId').textContent = p.model_id;
+      document.getElementById('dCustomerId').textContent = p.customer_id || '-';
+      document.getElementById('dSkuBambu').textContent = p.sku_bambu || '-';
+      document.getElementById('dSku3d').textContent = p.sku_3d || '-';
+      document.getElementById('dSoldAt').textContent = p.sold_at || 'ยังไม่ได้ระบุ';
+      
+      // แสดง warranty days
+      const warrantyDays = p.warranty_days_override || p.default_warranty_days || '-';
+      const warrantyLabel = p.warranty_days_override ? 
+        `${warrantyDays} วัน 🔸 (Override)` : 
+        `${warrantyDays} วัน 🔹 (Default)`;
+      document.getElementById('dWarrantyDays').textContent = warrantyLabel;
+      
+      // แสดงหมายเหตุ
+      if (p.note) {
+        document.getElementById('dNote').textContent = p.note;
+        document.getElementById('dNoteBox').style.display = 'block';
+      }
+
+      // เติมข้อมูลในฟอร์ม
+      document.getElementById('eSerial').value = p.serial_number || "";
+      
+      document.getElementById('eModel').innerHTML = models.map(m =>
+        `<option value="${m.id}" ${m.id === p.model_id ? "selected" : ""}>${m.model_name} (${m.default_warranty_days} วัน)</option>`
+      ).join("");
+
+      const customers = r.data.customers || [];
+      document.getElementById('eCustomer').innerHTML = '<option value="">-- ไม่ระบุ --</option>' + 
+        customers.map(c =>
+          `<option value="${c.id}" ${c.id === p.customer_id ? "selected" : ""}>${c.customer_code} - ${c.customer_name}</option>`
+        ).join("");
+
+      document.getElementById('eSkuBambu').value = p.sku_bambu || "";
+      document.getElementById('eSku3d').value = p.sku_3d || "";
+      document.getElementById('eSold').value = p.sold_at || "";
+      document.getElementById('eOverride').value = p.warranty_days_override || "";
+      document.getElementById('eNote').value = p.note || "";
+    }
+
+    document.getElementById('btnSave').onclick = async () => {
+      const msgEl = document.getElementById('eMsg');
+      msgEl.classList.add('hidden');
+      
+      const serialNumber = document.getElementById('eSerial').value.trim();
+      if (!serialNumber) {
+        msgEl.textContent = "❌ กรุณาระบุหมายเลขเครื่อง";
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      
+      const customerVal = document.getElementById('eCustomer').value.trim();
+      const payload = {
+        serial_number: serialNumber,
+        model_id: Number(document.getElementById('eModel').value),
+        customer_id: customerVal ? Number(customerVal) : null,
+        sku_bambu: document.getElementById('eSkuBambu').value.trim(),
+        sku_3d: document.getElementById('eSku3d').value.trim(),
+        sold_at: document.getElementById('eSold').value.trim(),
+        warranty_days_override: document.getElementById('eOverride').value.trim(),
+        note: document.getElementById('eNote').value.trim()
+      };
+
+      const saveBtn = document.getElementById('btnSave');
+      saveBtn.disabled = true;
+      saveBtn.textContent = '⏳ กำลังบันทึก...';
+      
+      const r = await adminUpdateSerial(serialId, payload);
+      
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = '💾 บันทึก';
+      
+      if (!r.ok) {
+        msgEl.textContent = "❌ " + (r.error || "ERROR");
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      
+      // Success - show message and refresh
+      hideEditForm();
+      
+      // Show success toast
+      const toast = document.createElement('div');
+      toast.style.cssText = 'position: fixed; top: 80px; right: 20px; background: #10b981; color: white; padding: 16px 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 10000; font-weight: 500; animation: slideIn 0.3s ease-out;';
+      toast.textContent = '✅ บันทึกสำเร็จ';
+      document.body.appendChild(toast);
+      
+      // Add animation
+      const style = document.createElement('style');
+      style.textContent = '@keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }';
+      document.head.appendChild(style);
+      
+      setTimeout(() => toast.remove(), 3000);
+      
+      // Reload data
+      loadSerialData(serialId);
+    };
+  </script>
+</body>
+</html>

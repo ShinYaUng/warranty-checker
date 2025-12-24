@@ -1,0 +1,188 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>จัดการลูกค้า</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container container-wide">
+    <a href="/admin/dashboard.html" style="position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; transition: all 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="กลับหน้าหลัก">✕</a>
+    <h2>👥 จัดการข้อมูลลูกค้า</h2>
+
+    <div style="text-align: center; margin-bottom: 24px;">
+      <button id="btnShowForm" class="btn-success" style="padding: 12px 32px; font-size: 16px;">
+        ➕ เพิ่มลูกค้าใหม่
+      </button>
+    </div>
+
+    <div id="addCustomerCard" class="card" style="display: none;">
+      <h3 style="margin-top:0;">➕ เพิ่มลูกค้าใหม่</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;">
+        <input id="customerCode" placeholder="รหัสลูกค้า (บังคับ)" style="text-transform: uppercase;">
+        <input id="customerName" placeholder="ชื่อลูกค้า (บังคับ)">
+        <input id="contactPerson" placeholder="ชื่อผู้ติดต่อ">
+        <input id="phone" placeholder="เบอร์โทรศัพท์">
+        <input id="email" type="email" placeholder="อีเมล">
+      </div>
+      <div style="margin-top: 12px;">
+        <textarea id="address" rows="2" placeholder="ที่อยู่"></textarea>
+      </div>
+      <div style="margin-top: 12px;">
+        <textarea id="note" rows="2" placeholder="หมายเหตุ"></textarea>
+      </div>
+      <div style="margin-top: 12px;">
+        <button id="btnAdd">เพิ่มลูกค้า</button>
+      </div>
+      <div id="msg" class="alert alert-error hidden"></div>
+    </div>
+
+    <h3 class="mt-3">📋 รายการลูกค้า</h3>
+    <div class="input-group">
+      <input id="q" placeholder="ค้นหารหัสลูกค้า ชื่อลูกค้า หรือผู้ติดต่อ" autocomplete="off">
+      <button id="btnSearch">🔍 ค้นหา</button>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th style="cursor: pointer;" onclick="sortTable(0)">ID</th>
+            <th style="cursor: pointer;" onclick="sortTable(1)">รหัสลูกค้า</th>
+            <th style="cursor: pointer;" onclick="sortTable(2)">ชื่อลูกค้า</th>
+            <th style="cursor: pointer;" onclick="sortTable(3)">ผู้ติดต่อ</th>
+            <th style="cursor: pointer;" onclick="sortTable(4)">เบอร์โทร</th>
+            <th style="cursor: pointer;" onclick="sortTable(5)">อีเมล</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    let currentData = [];
+    let sortDirection = {};
+
+    function sortTable(columnIndex) {
+      const key = sortDirection[columnIndex] || 'asc';
+      sortDirection[columnIndex] = key === 'asc' ? 'desc' : 'asc';
+      
+      currentData.sort((a, b) => {
+        let aVal, bVal;
+        
+        switch(columnIndex) {
+          case 0: aVal = a.id; bVal = b.id; break;
+          case 1: aVal = a.customer_code || ''; bVal = b.customer_code || ''; break;
+          case 2: aVal = a.customer_name || ''; bVal = b.customer_name || ''; break;
+          case 3: aVal = a.contact_person || ''; bVal = b.contact_person || ''; break;
+          case 4: aVal = a.phone || ''; bVal = b.phone || ''; break;
+          case 5: aVal = a.email || ''; bVal = b.email || ''; break;
+          default: return 0;
+        }
+        
+        if (typeof aVal === 'string') {
+          return sortDirection[columnIndex] === 'asc' 
+            ? aVal.localeCompare(bVal)
+            : bVal.localeCompare(aVal);
+        } else {
+          return sortDirection[columnIndex] === 'asc'
+            ? aVal - bVal
+            : bVal - aVal;
+        }
+      });
+      
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tbody");
+      if (currentData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--gray-600);">ไม่พบข้อมูล</td></tr>';
+      } else {
+        tbody.innerHTML = currentData.map(tr).join("");
+      }
+    }
+
+    function tr(c) {
+      return `
+        <tr>
+          <td>${c.id}</td>
+          <td><strong>${c.customer_code}</strong></td>
+          <td>${c.customer_name}</td>
+          <td>${c.contact_person || "-"}</td>
+          <td>${c.phone || "-"}</td>
+          <td>${c.email || "-"}</td>
+          <td><a href="/admin/edit-customer.html?id=${c.id}" class="btn btn-small">✏️ แก้ไข</a></td>
+        </tr>
+      `;
+    }
+
+    async function loadList() {
+      const q = document.getElementById("q").value.trim();
+      const r = await adminGetCustomers(q);
+      if (!r.ok) {
+        if (r.error === "UNAUTHORIZED") location.href = "/admin/login.html";
+        return;
+      }
+      currentData = r.data;
+      renderTable();
+    }
+
+    // Show/Hide Form
+    document.getElementById("btnShowForm").onclick = () => {
+      document.getElementById("addCustomerCard").style.display = "block";
+      document.getElementById("btnShowForm").style.display = "none";
+    };
+
+    document.getElementById("btnSearch").onclick = loadList;
+    
+    document.getElementById("q").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loadList();
+      }
+    });
+
+    const msgEl = document.getElementById("msg");
+    document.getElementById("btnAdd").onclick = async () => {
+      msgEl.classList.add("hidden");
+      
+      const customer_code = document.getElementById("customerCode").value.trim().toUpperCase();
+      const customer_name = document.getElementById("customerName").value.trim();
+      const contact_person = document.getElementById("contactPerson").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const note = document.getElementById("note").value.trim();
+      
+      if (!customer_code || !customer_name) {
+        msgEl.textContent = "⚠️ กรุณากรอกรหัสลูกค้าและชื่อลูกค้า";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+      
+      const r = await adminCreateCustomer(customer_code, customer_name, contact_person, phone, email, address, note);
+      if (!r.ok) {
+        msgEl.textContent = "❌ " + (r.error || "ERROR");
+        msgEl.classList.remove("hidden");
+        return;
+      }
+      
+      document.getElementById("customerCode").value = "";
+      document.getElementById("customerName").value = "";
+      document.getElementById("contactPerson").value = "";
+      document.getElementById("phone").value = "";
+      document.getElementById("email").value = "";
+      document.getElementById("address").value = "";
+      document.getElementById("note").value = "";
+      loadList();
+    };
+
+    loadList();
+  </script>
+</body>
+</html>

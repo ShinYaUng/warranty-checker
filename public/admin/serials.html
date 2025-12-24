@@ -1,0 +1,150 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Serials</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container container-wide">
+    <a href="/admin/dashboard.html" style="position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; transition: all 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="กลับหน้าหลัก">✕</a>
+    <h2>🔢 จัดการ รายการสินค้า</h2>
+
+    <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+      <a href="/admin/add-serial.html" class="btn btn-success" style="text-decoration: none;">➕ เพิ่มสินค้าใหม่</a>
+    </div>
+
+    <div class="input-group">
+      <input id="q" placeholder="ค้นหา serial หรือ model" autocomplete="off">
+      <button id="btnSearch">🔍 ค้นหา</button>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th style="cursor: pointer;" onclick="sortTable(0)">ID</th>
+            <th style="cursor: pointer;" onclick="sortTable(1)">หมายเลขเครื่อง</th>
+            <th style="cursor: pointer;" onclick="sortTable(2)">ชื่อรุ่น</th>
+            <th style="cursor: pointer;" onclick="sortTable(3)">วันที่ขาย</th>
+            <th style="cursor: pointer;" onclick="sortTable(4)">วันที่ประกัน</th>
+            <th style="cursor: pointer;" onclick="sortTable(5)">วันที่อัปเดต</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    let currentData = [];
+    let sortDirection = {};
+
+    function sortTable(columnIndex) {
+      const key = sortDirection[columnIndex] || 'asc';
+      sortDirection[columnIndex] = key === 'asc' ? 'desc' : 'asc';
+      
+      currentData.sort((a, b) => {
+        let aVal, bVal;
+        
+        switch(columnIndex) {
+          case 0: // ID
+            aVal = a.id;
+            bVal = b.id;
+            break;
+          case 1: // Serial
+            aVal = a.serial_number || '';
+            bVal = b.serial_number || '';
+            break;
+          case 2: // Model
+            aVal = a.model_name || '';
+            bVal = b.model_name || '';
+            break;
+          case 3: // sold_at
+            aVal = a.sold_at || '';
+            bVal = b.sold_at || '';
+            break;
+          case 4: // override
+            aVal = a.warranty_days_override || 0;
+            bVal = b.warranty_days_override || 0;
+            break;
+          case 5: // updated
+            aVal = a.updated_at || '';
+            bVal = b.updated_at || '';
+            break;
+          default:
+            return 0;
+        }
+        
+        if (typeof aVal === 'string') {
+          return sortDirection[columnIndex] === 'asc' 
+            ? aVal.localeCompare(bVal)
+            : bVal.localeCompare(aVal);
+        } else {
+          return sortDirection[columnIndex] === 'asc'
+            ? aVal - bVal
+            : bVal - aVal;
+        }
+      });
+      
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tbody");
+      if (currentData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--gray-600);">ไม่พบข้อมูล</td></tr>';
+      } else {
+        tbody.innerHTML = currentData.map(tr).join("");
+      }
+    }
+
+    function tr(r) {
+      // แปลงวันที่ให้แสดงเฉพาะส่วน YYYY-MM-DD
+      const updatedDate = r.updated_at ? r.updated_at.split('T')[0] : '-';
+      
+      // แสดง warranty_days_override ถ้ามี, ถ้าไม่มีให้แสดง default_warranty_days
+      const warrantyDays = r.warranty_days_override || r.default_warranty_days || '-';
+      
+      return `
+        <tr>
+          <td>${r.id}</td>
+          <td><strong>${r.serial_number}</strong></td>
+          <td>${r.model_name}</td>
+          <td>${r.sold_at || "-"}</td>
+          <td>${warrantyDays}</td>
+          <td style="font-size: 12px; color: var(--gray-600);">${updatedDate}</td>
+          <td><a href="/admin/edit.html?id=${r.id}" class="btn btn-small">👁️ ดูรายละเอียด</a></td>
+        </tr>
+      `;
+    }
+
+    async function loadList() {
+      const q = document.getElementById("q").value.trim();
+      const r = await adminGetSerials(q);
+      if (!r.ok) {
+        if (r.error === "UNAUTHORIZED") location.href = "/admin/login.html";
+        return;
+      }
+      currentData = r.data;
+      renderTable();
+    }
+
+    document.getElementById("btnSearch").onclick = loadList;
+    
+    document.getElementById("q").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loadList();
+      }
+    });
+
+    loadList();
+  </script>
+</body>
+</html>

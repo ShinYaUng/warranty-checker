@@ -1,0 +1,49 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: warranty_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: warranty_checker
+      TZ: Asia/Bangkok
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    command: >
+      --default-time-zone=+07:00
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_0900_ai_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpass"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    container_name: warranty_app
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      DB_HOST: host.docker.internal
+      DB_PORT: 3308
+      DB_USER: root
+      DB_PASSWORD: rootpass
+      DB_NAME: warranty_checker
+
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: 1234
+
+      NEAR_EXPIRY_DAYS: 30
+      SESSION_SECRET: change_me
+      TZ: Asia/Bangkok
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  mysql_data:

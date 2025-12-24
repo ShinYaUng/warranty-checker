@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container" style="max-width: 420px;">
+    <h2>🔐 Admin Login</h2>
+    <div id="err" class="alert alert-error hidden"></div>
+
+    <div style="margin-bottom: 16px;">
+      <input id="u" placeholder="Username" autocomplete="username">
+    </div>
+    <div style="margin-bottom: 16px;">
+      <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+    </div>
+    <button id="btn" style="width: 100%;">เข้าสู่ระบบ</button>
+
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    const errEl = document.getElementById("err");
+    document.getElementById("btn").onclick = async () => {
+      errEl.classList.add("hidden");
+      const r = await adminLogin(
+        document.getElementById("u").value,
+        document.getElementById("p").value
+      );
+      if (r.ok) {
+        location.href = "/admin/dashboard.html";
+      } else {
+        errEl.textContent = "❌ Login ไม่สำเร็จ กรุณาตรวจสอบ username และ password";
+        errEl.classList.remove("hidden");
+      }
+    };
+
+    document.getElementById("p").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("btn").click();
+      }
+    });
+  </script>
+</body>
+</html>

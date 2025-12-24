@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Warranty Check</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>🔍 ตรวจสอบประกัน</h2>
+    <p class="subtitle">สแกนบาร์โค้ดจากกล่อง หรือกรอก Serial Number</p>
+
+    <div class="input-group">
+      <input id="sn" placeholder="กรอก Serial Number" autocomplete="off">
+      <button id="btnCheck">ตรวจสอบ</button>
+      <button id="btnScan" class="btn-secondary">📷 สแกนบาร์โค้ด</button>
+    </div>
+
+    <div id="scanner" class="scanner-container hidden">
+      <video id="video"></video>
+      <button id="btnStop" class="btn-danger mt-2" style="width: 100%;">หยุดสแกน</button>
+      <div class="scanner-note">
+        <strong>💡 คำแนะนำ:</strong> การสแกนบาร์โค้ด 1D บนเว็บขึ้นกับมือถือ/แสง/คุณภาพพิมพ์ ถ้าไม่ติดให้กรอก Serial แทน
+      </div>
+    </div>
+
+    <hr />
+    <div id="result" class="result-box">
+      กรอกหรือสแกน Serial แล้วกดตรวจสอบ
+    </div>
+  </div>
+
+  <script src="/js/check.js"></script>
+  <script src="/js/scan.js"></script>
+</body>
+</html>

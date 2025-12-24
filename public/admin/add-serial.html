@@ -1,0 +1,191 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>เพิ่มสินค้า</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container container-medium">
+    <a href="/admin/serials.html" style="position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; transition: all 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="กลับไปหน้า Serial Registry">✕</a>
+    <h2>➕ เพิ่มสินค้าใหม่</h2>
+
+    <div style="text-align: center; margin-bottom: 24px;">
+      <button id="btnShowForm" class="btn-success" style="padding: 12px 32px; font-size: 16px;">
+        ➕ เริ่มเพิ่มสินค้า
+      </button>
+    </div>
+
+    <div id="formCard" class="card" style="display: none;">
+      <div style="margin-bottom: 16px;">
+        <label>หมายเลขเครื่อง (Serial Number) <span style="color: var(--danger);">*</span></label>
+        <input id="serialNumber" type="text" placeholder="เช่น NPX2-30001" style="text-transform: uppercase;">
+        <div style="font-size: 13px; color: var(--gray-600); margin-top: 4px;">
+          ต้องไม่ซ้ำกับที่มีในระบบ
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>รุ่นเครื่อง (Model) <span style="color: var(--danger);">*</span></label>
+        <select id="modelId">
+          <option value="">-- เลือกรุ่น --</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>ลูกค้า (Customer) <span style="color: var(--danger);">*</span></label>
+        <select id="customerId">
+          <option value="">-- เลือกลูกค้า --</option>
+        </select>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+        <div>
+          <label>SKU Bambu</label>
+          <input id="skuBambu" type="text" placeholder="รหัส SKU Bambu (ถ้ามี)">
+        </div>
+        <div>
+          <label>SKU 3D</label>
+          <input id="sku3d" type="text" placeholder="รหัส SKU 3D (ถ้ามี)">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>วันที่ขาย (ไม่บังคับ)</label>
+        <input id="soldAt" type="date">
+        <div style="font-size: 13px; color: var(--gray-600); margin-top: 4px;">
+          ถ้าไม่ระบุ ประกันจะยังไม่เริ่มนับ
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>จำนวนวันรับประกันพิเศษ (ไม่บังคับ)</label>
+        <input id="warrantyOverride" type="number" min="1" placeholder="เว้นว่างเพื่อใช้ค่าจากรุ่น">
+        <div style="font-size: 13px; color: var(--gray-600); margin-top: 4px;">
+          ใช้สำหรับกรณีพิเศษที่ต้องการกำหนดวันรับประกันต่างจากค่ามาตรฐานของรุ่น
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>หมายเหตุ (ไม่บังคับ)</label>
+        <textarea id="note" rows="4" placeholder="บันทึกข้อมูลเพิ่มเติม เช่น ชื่อลูกค้า, ที่อยู่, เลขที่ใบเสร็จ"></textarea>
+      </div>
+
+      <div id="msg" class="alert alert-error hidden"></div>
+
+      <div style="display: flex; gap: 12px; margin-top: 24px;">
+        <button id="btnSave" class="btn-success" style="flex: 1;">💾 บันทึก</button>
+        <button onclick="location.href='/admin/serials.html'" class="btn-secondary" style="flex: 1;">❌ ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    const msgEl = document.getElementById("msg");
+    const modelSelect = document.getElementById("modelId");
+    const customerSelect = document.getElementById("customerId");
+
+    // โหลดรายการ Models
+    async function loadModels() {
+      const r = await adminGetModels();
+      if (!r.ok) {
+        if (r.error === "UNAUTHORIZED") {
+          location.href = "/admin/login.html";
+          return;
+        }
+        alert("❌ ไม่สามารถโหลดรายการรุ่นได้");
+        return;
+      }
+
+      modelSelect.innerHTML = '<option value="">-- เลือกรุ่น --</option>' +
+        r.data.map(m => `<option value="${m.id}">${m.model_name} (${m.default_warranty_days} วัน)</option>`).join('');
+    }
+
+    // โหลดรายการ Customers
+    async function loadCustomers() {
+      const r = await adminGetCustomers();
+      if (!r.ok) {
+        if (r.error === "UNAUTHORIZED") {
+          location.href = "/admin/login.html";
+          return;
+        }
+        alert("❌ ไม่สามารถโหลดรายการลูกค้าได้");
+        return;
+      }
+
+      customerSelect.innerHTML = '<option value="">-- เลือกลูกค้า --</option>' +
+        r.data.map(c => `<option value="${c.id}">${c.customer_code} - ${c.customer_name}</option>`).join('');
+    }
+
+    document.getElementById("btnSave").onclick = async () => {
+      msgEl.classList.add("hidden");
+
+      const model_id = Number(document.getElementById("modelId").value);
+      const customer_id = document.getElementById("customerId").value ? Number(document.getElementById("customerId").value) : null;
+      const serial_number = document.getElementById("serialNumber").value.trim().toUpperCase();
+      const sku_bambu = document.getElementById("skuBambu").value.trim() || null;
+      const sku_3d = document.getElementById("sku3d").value.trim() || null;
+      const sold_at = document.getElementById("soldAt").value.trim() || null;
+      const warranty_override_raw = document.getElementById("warrantyOverride").value.trim();
+      const warranty_days_override = warranty_override_raw === "" ? null : Number(warranty_override_raw);
+      const note = document.getElementById("note").value.trim();
+
+      // Validation
+      if (!model_id) {
+        msgEl.textContent = "⚠️ กรุณาเลือกรุ่นเครื่อง";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      if (!customer_id) {
+        msgEl.textContent = "⚠️ กรุณาเลือกลูกค้า";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      if (!serial_number) {
+        msgEl.textContent = "⚠️ กรุณากรอกหมายเลขเครื่อง";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      if (warranty_days_override !== null && (!Number.isFinite(warranty_days_override) || warranty_days_override <= 0)) {
+        msgEl.textContent = "⚠️ จำนวนวันรับประกันพิเศษต้องเป็นตัวเลขมากกว่า 0 หรือเว้นว่างไว้";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      // Save
+      const r = await adminCreateSerial(model_id, customer_id, serial_number, sku_bambu, sku_3d, sold_at, warranty_days_override, note);
+      if (!r.ok) {
+        if (r.error === "SERIAL_NUMBER_NOT_UNIQUE") {
+          msgEl.textContent = "❌ หมายเลขเครื่องนี้มีในระบบแล้ว กรุณาตรวจสอบอีกครั้ง";
+        } else {
+          msgEl.textContent = "❌ บันทึกไม่สำเร็จ: " + (r.error || "ERROR");
+        }
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      alert("✅ เพิ่มสินค้าสำเร็จ");
+      location.href = "/admin/serials.html";
+    };
+
+    // Show/Hide Form
+    document.getElementById("btnShowForm").onclick = () => {
+      document.getElementById("formCard").style.display = "block";
+      document.getElementById("btnShowForm").style.display = "none";
+    };
+
+    // Auto uppercase serial number
+    document.getElementById("serialNumber").addEventListener("input", (e) => {
+      e.target.value = e.target.value.toUpperCase();
+    });
+
+    loadModels();
+    loadCustomers();
+  </script>
+</body>
+</html>

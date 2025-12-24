@@ -1,0 +1,143 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>แก้ไขข้อมูลลูกค้า</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container container-medium">
+    <a href="/admin/customers.html" style="position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; transition: all 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="กลับไปหน้าจัดการลูกค้า">✕</a>
+    <h2>✏️ แก้ไขข้อมูลลูกค้า</h2>
+
+    <div id="loading" class="card">
+      <div style="text-align: center; padding: 20px;">
+        <div class="loading" style="width: 32px; height: 32px; margin: 0 auto;"></div>
+        <p class="mt-2">กำลังโหลดข้อมูล...</p>
+      </div>
+    </div>
+
+    <div id="editBox" class="card hidden">
+      <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+        <div style="font-size: 14px; color: var(--gray-600); margin-bottom: 4px;">ID</div>
+        <div id="customerId" style="font-size: 1.2rem; font-weight: 700; color: var(--primary);"></div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>รหัสลูกค้า <span style="color: var(--danger);">*</span></label>
+        <input id="customerCode" type="text" placeholder="เช่น CUS001" style="text-transform: uppercase;">
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>ชื่อลูกค้า <span style="color: var(--danger);">*</span></label>
+        <input id="customerName" type="text" placeholder="ชื่อบริษัทหรือชื่อลูกค้า">
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>ชื่อผู้ติดต่อ</label>
+        <input id="contactPerson" type="text" placeholder="ชื่อผู้ติดต่อ">
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+        <div>
+          <label>เบอร์โทรศัพท์</label>
+          <input id="phone" type="tel" placeholder="เบอร์โทรศัพท์">
+        </div>
+        <div>
+          <label>อีเมล</label>
+          <input id="email" type="email" placeholder="อีเมล">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>ที่อยู่</label>
+        <textarea id="address" rows="3" placeholder="ที่อยู่"></textarea>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>หมายเหตุ</label>
+        <textarea id="note" rows="3" placeholder="หมายเหตุเพิ่มเติม"></textarea>
+      </div>
+
+      <div id="msg" class="alert alert-error hidden"></div>
+
+      <div style="display: flex; gap: 12px; margin-top: 24px;">
+        <button id="btnSave" class="btn-success" style="flex: 1;">💾 บันทึก</button>
+        <button onclick="location.href='/admin/customers.html'" class="btn-secondary" style="flex: 1;">❌ ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const customerId = urlParams.get("id");
+    
+    if (!customerId) {
+      alert("❌ ไม่พบ Customer ID");
+      location.href = "/admin/customers.html";
+    }
+
+    const loadingEl = document.getElementById("loading");
+    const editBoxEl = document.getElementById("editBox");
+    const msgEl = document.getElementById("msg");
+
+    async function loadCustomer() {
+      const r = await adminGetCustomer(customerId);
+      if (!r.ok) {
+        if (r.error === "UNAUTHORIZED") {
+          location.href = "/admin/login.html";
+          return;
+        }
+        alert("❌ ไม่สามารถโหลดข้อมูลได้: " + (r.error || "ERROR"));
+        location.href = "/admin/customers.html";
+        return;
+      }
+
+      const customer = r.data;
+      document.getElementById("customerId").textContent = customer.id;
+      document.getElementById("customerCode").value = customer.customer_code;
+      document.getElementById("customerName").value = customer.customer_name;
+      document.getElementById("contactPerson").value = customer.contact_person || "";
+      document.getElementById("phone").value = customer.phone || "";
+      document.getElementById("email").value = customer.email || "";
+      document.getElementById("address").value = customer.address || "";
+      document.getElementById("note").value = customer.note || "";
+
+      loadingEl.classList.add("hidden");
+      editBoxEl.classList.remove("hidden");
+    }
+
+    document.getElementById("btnSave").onclick = async () => {
+      msgEl.classList.add("hidden");
+      
+      const customer_code = document.getElementById("customerCode").value.trim().toUpperCase();
+      const customer_name = document.getElementById("customerName").value.trim();
+      const contact_person = document.getElementById("contactPerson").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const note = document.getElementById("note").value.trim();
+
+      if (!customer_code || !customer_name) {
+        msgEl.textContent = "⚠️ กรุณากรอกรหัสลูกค้าและชื่อลูกค้า";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      const r = await adminUpdateCustomer(customerId, customer_code, customer_name, contact_person, phone, email, address, note);
+      if (!r.ok) {
+        msgEl.textContent = "❌ บันทึกไม่สำเร็จ: " + (r.error || "ERROR");
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      alert("✅ บันทึกสำเร็จ");
+      location.href = "/admin/customers.html";
+    };
+
+    loadCustomer();
+  </script>
+</body>
+</html>

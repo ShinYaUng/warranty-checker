@@ -1,0 +1,110 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>แก้ไข Model</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container container-medium">
+    <a href="/admin/models.html" style="position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; transition: all 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="กลับไปหน้า Models">✕</a>
+    <h2>✏️ แก้ไขข้อมูล Model</h2>
+
+    <div id="loading" class="card">
+      <div style="text-align: center; padding: 20px;">
+        <div class="loading" style="width: 32px; height: 32px; margin: 0 auto;"></div>
+        <p class="mt-2">กำลังโหลดข้อมูล...</p>
+      </div>
+    </div>
+
+    <div id="editBox" class="card hidden">
+      <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+        <div style="font-size: 14px; color: var(--gray-600); margin-bottom: 4px;">ID</div>
+        <div id="modelId" style="font-size: 1.2rem; font-weight: 700; color: var(--primary);"></div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>ชื่อรุ่นเครื่อง <span style="color: var(--danger);">*</span></label>
+        <input id="modelName" type="text" placeholder="เช่น NovaPrint X1">
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>จำนวนวันรับประกันมาตรฐาน <span style="color: var(--danger);">*</span></label>
+        <input id="defaultDays" type="number" min="1" placeholder="เช่น 365">
+        <div style="font-size: 13px; color: var(--gray-600); margin-top: 4px;">
+          จำนวนวันรับประกันที่ใช้เป็นค่าเริ่มต้นสำหรับรุ่นนี้
+        </div>
+      </div>
+
+      <div id="msg" class="alert alert-error hidden"></div>
+
+      <div style="display: flex; gap: 12px; margin-top: 24px;">
+        <button id="btnSave" class="btn-success" style="flex: 1;">💾 บันทึก</button>
+        <button onclick="location.href='/admin/models.html'" class="btn-secondary" style="flex: 1;">❌ ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const modelId = urlParams.get("id");
+    
+    if (!modelId) {
+      alert("❌ ไม่พบ Model ID");
+      location.href = "/admin/models.html";
+    }
+
+    const loadingEl = document.getElementById("loading");
+    const editBoxEl = document.getElementById("editBox");
+    const msgEl = document.getElementById("msg");
+
+    async function loadModel() {
+      const r = await adminGetModel(modelId);
+      if (!r.ok) {
+        if (r.error === "UNAUTHORIZED") {
+          location.href = "/admin/login.html";
+          return;
+        }
+        alert("❌ ไม่สามารถโหลดข้อมูลได้: " + (r.error || "ERROR"));
+        location.href = "/admin/models.html";
+        return;
+      }
+
+      const model = r.data;
+      document.getElementById("modelId").textContent = model.id;
+      document.getElementById("modelName").value = model.model_name;
+      document.getElementById("defaultDays").value = model.default_warranty_days;
+
+      loadingEl.classList.add("hidden");
+      editBoxEl.classList.remove("hidden");
+    }
+
+    document.getElementById("btnSave").onclick = async () => {
+      msgEl.classList.add("hidden");
+      
+      const modelName = document.getElementById("modelName").value.trim();
+      const defaultDays = Number(document.getElementById("defaultDays").value);
+
+      if (!modelName || !defaultDays || defaultDays <= 0) {
+        msgEl.textContent = "⚠️ กรุณากรอกข้อมูลให้ครบถ้วนและถูกต้อง";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      const r = await adminUpdateModel(modelId, modelName, defaultDays);
+      if (!r.ok) {
+        msgEl.textContent = "❌ บันทึกไม่สำเร็จ: " + (r.error || "ERROR");
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      alert("✅ บันทึกสำเร็จ");
+      location.href = "/admin/models.html";
+    };
+
+    loadModel();
+  </script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Import</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container container-medium">
+    <a href="/admin/dashboard.html" style="position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; transition: all 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="กลับหน้าหลัก">✕</a>
+    <h2>📥 นำเข้าข้อมูลจาก Excel</h2>
+
+    <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+      <a href="/admin/add-serial.html" class="btn btn-success" style="text-decoration: none;">➕ เพิ่มสินค้าใหม่</a>
+      <a href="/admin/serials.html" class="btn btn-secondary" style="text-decoration: none;">📋 รายการสินค้า</a>
+    </div>
+
+    <div class="card" style="background: #f0f9ff; border: 2px solid #3b82f6;">
+      <h3 style="margin-top: 0; color: #1e40af;">📋 รูปแบบไฟล์ Excel ที่ต้องใช้</h3>
+      <p style="color: #475569; margin-bottom: 12px;">ไฟล์ Excel ต้องมีแถวแรกเป็นชื่อคอลัมน์ และข้อมูลเริ่มจากแถวที่ 2</p>
+      
+      <div style="background: white; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+        <h4 style="margin: 0 0 12px 0; color: #dc2626;">✅ คอลัมน์ที่ต้องมี (บังคับ)</h4>
+        <ul style="margin: 0; padding-left: 24px; line-height: 1.8;">
+          <li>
+            <strong style="color: #dc2626;">serial_number</strong> - หมายเลขเครื่อง (ต้องไม่ซ้ำกับที่มีในระบบ)
+            <div style="font-size: 13px; color: #64748b; margin-top: 4px;">ตัวอย่าง: NPX2-30001, CRK1M-10001</div>
+          </li>
+          <li>
+            <strong style="color: #dc2626;">customer_id</strong> - รหัสลูกค้า (ต้องเป็นตัวเลขเท่านั้น)
+            <div style="font-size: 13px; color: #64748b; margin-top: 4px;">ตัวอย่าง: 1, 2, 101 (ถ้าไม่เจอในระบบจะเป็น null)</div>
+          </li>
+          <li>
+            <strong style="color: #dc2626;">model_name</strong> - ชื่อรุ่นเครื่อง
+            <div style="font-size: 13px; color: #64748b; margin-top: 4px;">ตัวอย่าง: Bambu Lab P1S, Creality K1 Max</div>
+            <div style="font-size: 13px; color: #f59e0b; margin-top: 4px;">⚠️ ถ้ารุ่นยังไม่มีในระบบ จะให้เพิ่มก่อน</div>
+          </li>
+        </ul>
+      </div>
+
+      <div style="background: white; padding: 16px; border-radius: 8px;">
+        <h4 style="margin: 0 0 12px 0; color: #64748b;">📝 คอลัมน์เสริม (ไม่บังคับ - ว่างได้)</h4>
+        <ul style="margin: 0; padding-left: 24px; line-height: 1.8;">
+          <li>
+            <strong>sku_bambu</strong> - รหัส SKU Bambu (ถ้ามี)
+          </li>
+          <li>
+            <strong>sku_3d</strong> - รหัส SKU 3D (ถ้ามี)
+          </li>
+          <li>
+            <strong>sold_at</strong> - วันที่ขายสินค้า (รูปแบบ: ปี-เดือน-วัน)
+            <div style="font-size: 13px; color: #64748b; margin-top: 4px;">ตัวอย่าง: 2025-12-24, 2024-01-15</div>
+          </li>
+          <li>
+            <strong>warranty_days_override</strong> - กำหนดวันประกันพิเศษ (ต้องมากกว่า 0)
+            <div style="font-size: 13px; color: #64748b; margin-top: 4px;">ถ้าไม่ระบุ จะใช้จำนวนวันประกันมาตรฐานของรุ่น</div>
+          </li>
+          <li>
+            <strong>note</strong> - หมายเหตุหรือข้อมูลเพิ่มเติม
+          </li>
+        </ul>
+      </div>
+
+      <div style="padding: 14px; background: #dcfce7; border-radius: 8px; border: 1px solid #86efac; margin-top: 16px;">
+        <strong style="color: #166534;">💡 สิ่งที่ควรรู้:</strong>
+        <ul style="margin: 8px 0 0 0; padding-left: 24px; color: #15803d; line-height: 1.6;">
+          <li>คอลัมน์ที่ไม่บังคับสามารถเว้นว่างได้ ระบบจะบันทึกเป็น null</li>
+          <li>หลังจาก import แล้ว คุณสามารถแก้ไขข้อมูลเพิ่มเติมได้ในหน้ารายละเอียด</li>
+          <li>ถ้ามีรุ่นเครื่องที่ยังไม่มีในระบบ ระบบจะให้คุณเพิ่มก่อนอัตโนมัติ</li>
+        </ul>
+      </div>
+
+      <div style="padding: 14px; background: #fee2e2; border-radius: 8px; border: 1px solid #fca5a5; margin-top: 12px;">
+        <strong style="color: #991b1b;">⚠️ ข้อควรระวัง:</strong>
+        <ul style="margin: 8px 0 0 0; padding-left: 24px; color: #b91c1c; line-height: 1.6;">
+          <li>ถ้าข้อมูลแถวใดแถวหนึ่งผิดพลาด ทั้งไฟล์จะไม่ถูกนำเข้า</li>
+          <li>หมายเลขเครื่อง (serial_number) ต้องไม่ซ้ำกับที่มีในระบบแล้ว</li>
+          <li>customer_id ต้องเป็นตัวเลขเท่านั้น</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <h3 style="margin-top: 0; color: #334155;">📂 ขั้นตอนการนำเข้าข้อมูล</h3>
+      <ol style="line-height: 2; color: #475569;">
+        <li><strong>เตรียมไฟล์ Excel</strong> - ตรวจสอบให้มีคอลัมน์ครบตามที่ระบุข้างต้น</li>
+        <li><strong>เลือกไฟล์</strong> - คลิกปุ่ม "Choose File" เพื่อเลือกไฟล์ Excel (.xlsx)</li>
+        <li><strong>อัปโหลด</strong> - คลิกปุ่ม "📤 นำเข้าข้อมูล"</li>
+        <li><strong>รอผลลัพธ์</strong> - ระบบจะตรวจสอบและแสดงผล (ถ้ามีรุ่นใหม่จะให้เพิ่มก่อน)</li>
+        <li><strong>เสร็จสิ้น</strong> - เมื่อสำเร็จจะแสดงจำนวนข้อมูลที่นำเข้า</li>
+      </ol>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top: 16px; padding: 16px; background: #f8fafc; border-radius: 8px;">
+        <input id="file" type="file" accept=".xlsx" style="flex: 1; min-width: 240px; padding: 10px; border: 2px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+        <button id="upload" style="min-width: 160px; padding: 12px 24px; background: #10b981; color: white; border: none; border-radius: 6px; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#059669'" onmouseout="this.style.background='#10b981'">
+          📤 นำเข้าข้อมูล
+        </button>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <h3 style="margin-top: 0;">📊 ผลลัพธ์</h3>
+      <pre id="out" style="margin: 0; background: #f8f9fa; padding: 12px; border-radius: 6px; white-space: pre-wrap;">กรุณาเลือกไฟล์และกดปุ่ม "นำเข้าข้อมูล"</pre>
+    </div>
+
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    const fileInput = document.getElementById("file");
+    const outEl = document.getElementById("out");
+    const uploadBtn = document.getElementById("upload");
+    
+    document.getElementById("upload").onclick = async () => {
+      const f = fileInput.files[0];
+      if (!f) {
+        outEl.textContent = "⚠️ กรุณาเลือกไฟล์ก่อน";
+        return;
+      }
+      
+      outEl.textContent = "⏳ กำลังนำเข้าข้อมูล กรุณารอสักครู่...\n\nระบบกำลังตรวจสอบและบันทึกข้อมูล";
+      uploadBtn.disabled = true;
+      
+      const r = await adminImportExcel(f);
+      
+      uploadBtn.disabled = false;
+      
+      if (!r.ok && r.error === "UNAUTHORIZED") {
+        location.href = "/admin/login.html";
+        return;
+      }
+      
+      // ถ้าเจอ model_name ที่ไม่มีในระบบ ให้ redirect ไปหน้าเพิ่ม model
+      if (!r.ok && r.missingModels && r.missingModels.length > 0) {
+        const missingList = r.missingModels.join(", ");
+        const confirmRedirect = confirm(
+          `❌ ไม่สามารถนำเข้าข้อมูลได้\n\n` +
+          `พบรุ่นเครื่องที่ยังไม่มีในระบบ:\n${missingList}\n\n` +
+          `คุณต้องการไปหน้าเพิ่มรุ่นเครื่องใหม่หรือไม่?`
+        );
+        
+        if (confirmRedirect) {
+          // ส่ง missingModels ผ่าน URL parameter
+          const modelsParam = encodeURIComponent(JSON.stringify(r.missingModels));
+          location.href = `/admin/add-models.html?models=${modelsParam}`;
+        } else {
+          outEl.textContent = "❌ ไม่สามารถนำเข้าข้อมูลได้\n\n" + JSON.stringify(r, null, 2);
+        }
+        return;
+      }
+      
+      if (r.ok) {
+        outEl.textContent = "✅ นำเข้าข้อมูลสำเร็จ!\n\n" + JSON.stringify(r, null, 2);
+      } else {
+        outEl.textContent = "❌ ไม่สามารถนำเข้าข้อมูลได้\n\n" + JSON.stringify(r, null, 2);
+      }
+    };
+  </script>
+</body>
+</html>

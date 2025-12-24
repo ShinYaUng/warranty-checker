@@ -1,0 +1,181 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>เพิ่ม Models</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container container-medium">
+    <a href="/admin/import.html" style="position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; transition: all 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="กลับไปหน้านำเข้าข้อมูล">✕</a>
+    <h2>➕ เพิ่มรุ่นเครื่องใหม่เข้าระบบ</h2>
+
+    <div class="card" style="background: #fef3c7; border: 2px solid #fbbf24;">
+      <h3 style="margin-top: 0; color: #92400e;">⚠️ รายการรุ่นเครื่องที่ยังไม่มีในระบบ</h3>
+      <div id="modelList" style="padding: 12px; background: white; border-radius: 8px; border: 1px solid #e5e7eb;">
+        <p style="margin: 0; color: #666;">กำลังโหลด...</p>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <h3 style="margin-top:0; color: #334155;">📝 กรอกจำนวนวันรับประกันสำหรับแต่ละรุ่น</h3>
+      <p style="color: #64748b; margin-top: 8px; font-size: 14px;">กรุณาระบุจำนวนวันรับประกันมาตรฐานของแต่ละรุ่น (เช่น 365 วัน, 730 วัน)</p>
+      <div id="formContainer"></div>
+      <div id="msg" class="alert alert-error hidden mt-3"></div>
+      <div style="display: flex; gap: 12px; margin-top: 20px;">
+        <button id="btnSaveAll" style="flex: 1; background: #10b981; color: white; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#059669'" onmouseout="this.style.background='#10b981'">
+          💾 บันทึกและกลับไปนำเข้าข้อมูล
+        </button>
+        <button onclick="location.href='/admin/import.html'" style="flex: 1; background: #64748b; color: white; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#475569'" onmouseout="this.style.background='#64748b'">
+          ❌ ยกเลิก
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    // รับข้อมูลรุ่นที่ต้องเพิ่มจาก URL
+    const params = new URLSearchParams(window.location.search);
+    const modelsParam = params.get('models');
+    let missingModels = [];
+    
+    if (modelsParam) {
+      try {
+        missingModels = JSON.parse(decodeURIComponent(modelsParam));
+      } catch (e) {
+        console.error('Error parsing models:', e);
+      }
+    }
+
+    const modelListEl = document.getElementById('modelList');
+    const formContainerEl = document.getElementById('formContainer');
+    const msgEl = document.getElementById('msg');
+
+    if (!missingModels || missingModels.length === 0) {
+      modelListEl.innerHTML = '<p style="margin: 0; color: #64748b;">ไม่มีรุ่นที่ต้องเพิ่ม</p>';
+      document.getElementById('btnSaveAll').disabled = true;
+      document.getElementById('btnSaveAll').style.opacity = '0.5';
+      document.getElementById('btnSaveAll').style.cursor = 'not-allowed';
+    } else {
+      // แสดงรายการรุ่นที่ต้องเพิ่ม
+      modelListEl.innerHTML = '<div style="display: flex; flex-wrap: wrap; gap: 8px;">' + 
+        missingModels.map(m => `<span style="background: #dbeafe; color: #1e40af; padding: 6px 12px; border-radius: 6px; font-weight: 500; font-size: 14px;">📦 ${m}</span>`).join('') + 
+        '</div>';
+
+      // สร้างฟอร์มสำหรับแต่ละรุ่น
+      formContainerEl.innerHTML = missingModels.map((modelName, idx) => `
+        <div style="background: #f8fafc; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 12px;">
+          <div style="margin-bottom: 8px;">
+            <label style="display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px;">
+              ชื่อรุ่น
+            </label>
+            <input 
+              id="model_${idx}" 
+              value="${modelName}" 
+              readonly 
+              style="width: 100%; padding: 10px; background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 6px; cursor: not-allowed; font-size: 14px; color: #1e293b; font-weight: 500;">
+          </div>
+          <div>
+            <label style="display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px;">
+              จำนวนวันรับประกัน <span style="color: #dc2626;">*</span>
+            </label>
+            <input 
+              id="days_${idx}" 
+              type="number" 
+              placeholder="เช่น 365, 730" 
+              style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;"
+              min="1"
+              required
+              onkeypress="if(event.key === 'Enter') document.getElementById('btnSaveAll').click()">
+          </div>
+        </div>
+      `).join('');
+      
+      // Focus on first input
+      setTimeout(() => {
+        const firstInput = document.getElementById('days_0');
+        if (firstInput) firstInput.focus();
+      }, 100);
+    }
+
+    document.getElementById('btnSaveAll').onclick = async () => {
+      if (!missingModels || missingModels.length === 0) {
+        msgEl.textContent = "⚠️ ไม่มีรุ่นที่ต้องเพิ่ม";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      msgEl.classList.add("hidden");
+      
+      // เก็บข้อมูลทั้งหมด
+      const modelsToAdd = [];
+      let hasError = false;
+
+      for (let i = 0; i < missingModels.length; i++) {
+        const modelName = document.getElementById(`model_${i}`).value.trim();
+        const daysInput = document.getElementById(`days_${i}`);
+        const days = Number(daysInput.value);
+        
+        if (!modelName) {
+          msgEl.textContent = `⚠️ ชื่อรุ่นที่ ${i+1} ไม่ถูกต้อง`;
+          msgEl.classList.remove("hidden");
+          hasError = true;
+          break;
+        }
+        
+        if (!days || days <= 0) {
+          msgEl.textContent = `⚠️ กรุณากรอกจำนวนวันรับประกันสำหรับ "${modelName}" (ต้องมากกว่า 0)`;
+          msgEl.classList.remove("hidden");
+          daysInput.focus();
+          hasError = true;
+          break;
+        }
+        
+        modelsToAdd.push({ model_name: modelName, default_warranty_days: days });
+      }
+
+      if (hasError) return;
+
+      // ปิดปุ่มและแสดงสถานะ
+      const btn = document.getElementById('btnSaveAll');
+      btn.disabled = true;
+      btn.textContent = '⏳ กำลังบันทึก...';
+
+      // บันทึกทีละรุ่น
+      let successCount = 0;
+      for (const model of modelsToAdd) {
+        const r = await adminCreateModel(model.model_name, model.default_warranty_days);
+        if (!r.ok) {
+          msgEl.textContent = `❌ เพิ่ม "${model.model_name}" ไม่สำเร็จ: ${r.error || 'ERROR'}`;
+          msgEl.classList.remove("hidden");
+          btn.disabled = false;
+          btn.textContent = '💾 บันทึกและกลับไปนำเข้าข้อมูล';
+          return;
+        }
+        successCount++;
+        btn.textContent = `⏳ กำลังบันทึก... (${successCount}/${modelsToAdd.length})`;
+      }
+
+      if (successCount === modelsToAdd.length) {
+        // Show success message
+        const successDiv = document.createElement('div');
+        successDiv.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 32px; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); z-index: 10000; text-align: center; max-width: 400px;';
+        successDiv.innerHTML = `
+          <div style="font-size: 48px; margin-bottom: 16px;">✅</div>
+          <h3 style="margin: 0 0 12px 0; color: #10b981;">เพิ่มรุ่นเครื่องสำเร็จ!</h3>
+          <p style="margin: 0; color: #64748b; font-size: 14px;">เพิ่มรุ่นเครื่องทั้งหมด ${successCount} รุ่น</p>
+          <p style="margin: 12px 0 0 0; color: #64748b; font-size: 14px;">กำลังนำคุณกลับไปหน้านำเข้าข้อมูล...</p>
+        `;
+        document.body.appendChild(successDiv);
+        
+        setTimeout(() => {
+          location.href = '/admin/import.html';
+        }, 1500);
+      }
+    };
+  </script>
+</body>
+</html>
