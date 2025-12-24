@@ -1,41 +1,38 @@
-// สคริปต์สำหรับสร้างฐานข้อมูลและเพิ่มข้อมูลตัวอย่าง
-const mysql = require("mysql2/promise");
-const fs = require("fs");
-const path = require("path");
-require("dotenv").config();
+import mysql from 'mysql2/promise';
+import fs from 'fs';
+import path from 'path';
+import dotenv from 'dotenv';
+import { RowDataPacket } from 'mysql2';
 
-async function initDatabase() {
-  console.log("🔧 กำลังเชื่อมต่อกับ MySQL...");
+dotenv.config();
+
+async function initDatabase(): Promise<void> {
+  console.log('🔧 กำลังเชื่อมต่อกับ MySQL...');
   
-  // เชื่อมต่อโดยไม่ระบุ database ก่อน
   const connection = await mysql.createConnection({
-    host: process.env.DB_HOST || "localhost",
-    port: process.env.DB_PORT || 3308,
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "rootpass",
+    host: process.env.DB_HOST || 'localhost',
+    port: parseInt(process.env.DB_PORT || '3308'),
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || 'rootpass',
     multipleStatements: true
   });
 
   try {
-    // สร้าง database ถ้ายังไม่มี
-    console.log("📦 กำลังสร้างฐานข้อมูล warranty_checker...");
+    console.log('📦 กำลังสร้างฐานข้อมูล warranty_checker...');
     await connection.query(`CREATE DATABASE IF NOT EXISTS warranty_checker CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
     await connection.query(`USE warranty_checker`);
     
-    // อ่านและรันไฟล์ schema.sql
-    console.log("📋 กำลังสร้างตาราง...");
-    const schemaSQL = fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8");
+    console.log('📋 กำลังสร้างตาราง...');
+    const schemaSQL = fs.readFileSync(path.join(__dirname, '../schema.sql'), 'utf8');
     await connection.query(schemaSQL);
     
-    console.log("✅ สร้างฐานข้อมูลและตารางเรียบร้อย!");
+    console.log('✅ สร้างฐานข้อมูลและตารางเรียบร้อย!');
     
-    // ตรวจสอบว่ามีข้อมูลอยู่แล้วหรือไม่
-    const [models] = await connection.query("SELECT COUNT(*) as count FROM models");
+    const [models] = await connection.query<RowDataPacket[]>('SELECT COUNT(*) as count FROM models');
     
     if (models[0].count === 0) {
-      console.log("📝 กำลังเพิ่มข้อมูลตัวอย่าง...");
+      console.log('📝 กำลังเพิ่มข้อมูลตัวอย่าง...');
       
-      // เพิ่มโมเดลตัวอย่าง
       await connection.query(`
         INSERT INTO models (model_name, default_warranty_days) VALUES
         ('LaserJet Pro M404dn', 365),
@@ -45,7 +42,6 @@ async function initDatabase() {
         ('PageWide Pro 750dw', 730)
       `);
       
-      // เพิ่มลูกค้าตัวอย่าง
       await connection.query(`
         INSERT INTO customers (customer_code, customer_name, contact_person, phone, email, address) VALUES
         ('CUST001', 'บริษัท เทคโนโลยี จำกัด', 'คุณสมชาย ใจดี', '02-123-4567', 'contact@techno.co.th', '123 ถนนสุขุมวิท กรุงเทพฯ'),
@@ -53,7 +49,6 @@ async function initDatabase() {
         ('CUST003', 'ห้างหุ้นส่วน สำนักงานใหญ่', 'คุณประยุทธ มั่นคง', '02-345-6789', 'office@partner.co.th', '789 ถนนศรีนครินทร์ กรุงเทพฯ')
       `);
       
-      // เพิ่มเครื่องพิมพ์ตัวอย่าง
       const today = new Date();
       const past30Days = new Date(today);
       past30Days.setDate(past30Days.getDate() - 30);
@@ -75,33 +70,32 @@ async function initDatabase() {
         today.toISOString().split('T')[0]
       ]);
       
-      console.log("✅ เพิ่มข้อมูลตัวอย่างเรียบร้อย!");
+      console.log('✅ เพิ่มข้อมูลตัวอย่างเรียบร้อย!');
     } else {
-      console.log("ℹ️ มีข้อมูลอยู่แล้ว ข้ามการเพิ่มข้อมูลตัวอย่าง");
+      console.log('ℹ️ มีข้อมูลอยู่แล้ว ข้ามการเพิ่มข้อมูลตัวอย่าง');
     }
     
-    console.log("\n📊 สรุปข้อมูลในฐานข้อมูล:");
-    const [modelCount] = await connection.query("SELECT COUNT(*) as count FROM models");
-    const [customerCount] = await connection.query("SELECT COUNT(*) as count FROM customers");
-    const [printerCount] = await connection.query("SELECT COUNT(*) as count FROM printers");
+    console.log('\n📊 สรุปข้อมูลในฐานข้อมูล:');
+    const [modelCount] = await connection.query<RowDataPacket[]>('SELECT COUNT(*) as count FROM models');
+    const [customerCount] = await connection.query<RowDataPacket[]>('SELECT COUNT(*) as count FROM customers');
+    const [printerCount] = await connection.query<RowDataPacket[]>('SELECT COUNT(*) as count FROM printers');
     
     console.log(`   - โมเดล: ${modelCount[0].count} รายการ`);
     console.log(`   - ลูกค้า: ${customerCount[0].count} รายการ`);
     console.log(`   - เครื่องพิมพ์: ${printerCount[0].count} รายการ`);
-    console.log("\n🎉 เสร็จสิ้น! สามารถเริ่มใช้งานระบบได้แล้ว");
+    console.log('\n🎉 เสร็จสิ้น! สามารถเริ่มใช้งานระบบได้แล้ว');
     
-  } catch (error) {
-    console.error("❌ เกิดข้อผิดพลาด:", error.message);
+  } catch (error: any) {
+    console.error('❌ เกิดข้อผิดพลาด:', error.message);
     throw error;
   } finally {
     await connection.end();
   }
 }
 
-// รันฟังก์ชัน
 initDatabase()
   .then(() => process.exit(0))
   .catch((error) => {
-    console.error("❌ ไม่สามารถสร้างฐานข้อมูลได้:", error);
+    console.error('❌ ไม่สามารถสร้างฐานข้อมูลได้:', error);
     process.exit(1);
   });

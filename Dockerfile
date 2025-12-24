@@ -2,10 +2,21 @@ FROM node:20-alpine
 
 WORKDIR /app
 
+# Install dependencies
 COPY package*.json ./
-RUN npm install --production
+COPY tsconfig.json ./
+RUN npm install
 
-COPY . .
+# Copy source code
+COPY src ./src
+COPY schema.sql ./
+COPY public ./public
+
+# Build TypeScript
+RUN npm run build
+
+# Remove dev dependencies
+RUN npm prune --production
 
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["node", "dist/server.js"]

@@ -11,11 +11,6 @@
     <a href="/admin/dashboard.html" style="position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; transition: all 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="กลับหน้าหลัก">✕</a>
     <h2>📥 นำเข้าข้อมูลจาก Excel</h2>
 
-    <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
-      <a href="/admin/add-serial.html" class="btn btn-success" style="text-decoration: none;">➕ เพิ่มสินค้าใหม่</a>
-      <a href="/admin/serials.html" class="btn btn-secondary" style="text-decoration: none;">📋 รายการสินค้า</a>
-    </div>
-
     <div class="card" style="background: #f0f9ff; border: 2px solid #3b82f6;">
       <h3 style="margin-top: 0; color: #1e40af;">📋 รูปแบบไฟล์ Excel ที่ต้องใช้</h3>
       <p style="color: #475569; margin-bottom: 12px;">ไฟล์ Excel ต้องมีแถวแรกเป็นชื่อคอลัมน์ และข้อมูลเริ่มจากแถวที่ 2</p>
@@ -28,8 +23,9 @@
             <div style="font-size: 13px; color: #64748b; margin-top: 4px;">ตัวอย่าง: NPX2-30001, CRK1M-10001</div>
           </li>
           <li>
-            <strong style="color: #dc2626;">customer_id</strong> - รหัสลูกค้า (ต้องเป็นตัวเลขเท่านั้น)
+            <strong style="color: #dc2626;">customer_id</strong> - รหัสลูกค้า (เจ้าของเครื่อง - ต้องเป็นตัวเลขเท่านั้น)
             <div style="font-size: 13px; color: #64748b; margin-top: 4px;">ตัวอย่าง: 1, 2, 101 (ถ้าไม่เจอในระบบจะเป็น null)</div>
+            <div style="font-size: 13px; color: #dc2626; margin-top: 4px;">⚠️ สำคัญ: customer_id กับ serial_number ต้องตรงกัน (ลูกค้าคนนี้เป็นเจ้าของเครื่องนี้)</div>
           </li>
           <li>
             <strong style="color: #dc2626;">model_name</strong> - ชื่อรุ่นเครื่อง
@@ -63,20 +59,23 @@
       </div>
 
       <div style="padding: 14px; background: #dcfce7; border-radius: 8px; border: 1px solid #86efac; margin-top: 16px;">
-        <strong style="color: #166534;">💡 สิ่งที่ควรรู้:</strong>
+        <strong style="color: #166534;">💡 การทำงานของระบบ Import:</strong>
         <ul style="margin: 8px 0 0 0; padding-left: 24px; color: #15803d; line-height: 1.6;">
           <li>คอลัมน์ที่ไม่บังคับสามารถเว้นว่างได้ ระบบจะบันทึกเป็น null</li>
-          <li>หลังจาก import แล้ว คุณสามารถแก้ไขข้อมูลเพิ่มเติมได้ในหน้ารายละเอียด</li>
-          <li>ถ้ามีรุ่นเครื่องที่ยังไม่มีในระบบ ระบบจะให้คุณเพิ่มก่อนอัตโนมัติ</li>
+          <li>ถ้า serial_number <strong>ซ้ำกับในระบบ</strong> → ระบบจะถามว่าต้องการ "อัปเดต" หรือ "ข้าม"</li>
+          <li>ถ้ามีการเปลี่ยน customer_id (เปลี่ยนเจ้าของเครื่อง) → จะมีคำเตือนพิเศษ</li>
+          <li>ถ้ารุ่นเครื่องยังไม่มีในระบบ → จะพาไปหน้าเพิ่มรุ่นก่อนอัตโนมัติ</li>
+          <li>หลัง import แล้ว สามารถแก้ไขข้อมูลเพิ่มเติมได้ในหน้ารายละเอียด</li>
         </ul>
       </div>
 
       <div style="padding: 14px; background: #fee2e2; border-radius: 8px; border: 1px solid #fca5a5; margin-top: 12px;">
         <strong style="color: #991b1b;">⚠️ ข้อควรระวัง:</strong>
         <ul style="margin: 8px 0 0 0; padding-left: 24px; color: #b91c1c; line-height: 1.6;">
-          <li>ถ้าข้อมูลแถวใดแถวหนึ่งผิดพลาด ทั้งไฟล์จะไม่ถูกนำเข้า</li>
-          <li>หมายเลขเครื่อง (serial_number) ต้องไม่ซ้ำกับที่มีในระบบแล้ว</li>
-          <li>customer_id ต้องเป็นตัวเลขเท่านั้น</li>
+          <li>ถ้าข้อมูลแถวใดแถวหนึ่งผิดพลาด (เช่น model_name ไม่มี, customer_id ไม่ใช่ตัวเลข) → ทั้งไฟล์จะไม่ถูกนำเข้า</li>
+          <li>ถ้า serial_number ซ้ำกับในระบบ → ระบบจะ<strong>ถามว่าจะ "อัปเดต" หรือ "ข้าม"</strong></li>
+          <li><strong style="color: #dc2626;">ระวัง!</strong> การอัปเดตข้อมูลซ้ำอาจทำให้เปลี่ยนเจ้าของเครื่อง (ถ้า customer_id ต่างกัน)</li>
+          <li>customer_id ต้องเป็นตัวเลขเท่านั้น และต้องตรงกับเจ้าของเครื่องจริง</li>
         </ul>
       </div>
     </div>
@@ -84,11 +83,12 @@
     <div class="card mt-3">
       <h3 style="margin-top: 0; color: #334155;">📂 ขั้นตอนการนำเข้าข้อมูล</h3>
       <ol style="line-height: 2; color: #475569;">
-        <li><strong>เตรียมไฟล์ Excel</strong> - ตรวจสอบให้มีคอลัมน์ครบตามที่ระบุข้างต้น</li>
+        <li><strong>เตรียมไฟล์ Excel</strong> - ตรวจสอบให้มีคอลัมน์ครบตามที่ระบุข้างต้น (serial_number, customer_id, model_name เป็นคอลัมน์บังคับ)</li>
         <li><strong>เลือกไฟล์</strong> - คลิกปุ่ม "Choose File" เพื่อเลือกไฟล์ Excel (.xlsx)</li>
-        <li><strong>อัปโหลด</strong> - คลิกปุ่ม "📤 นำเข้าข้อมูล"</li>
-        <li><strong>รอผลลัพธ์</strong> - ระบบจะตรวจสอบและแสดงผล (ถ้ามีรุ่นใหม่จะให้เพิ่มก่อน)</li>
-        <li><strong>เสร็จสิ้น</strong> - เมื่อสำเร็จจะแสดงจำนวนข้อมูลที่นำเข้า</li>
+        <li><strong>อัปโหลด</strong> - คลิกปุ่ม "📤 นำเข้าข้อมูล" ระบบจะตรวจสอบข้อมูลก่อน</li>
+        <li><strong>ตรวจสอบผล</strong> - ถ้ามีรุ่นใหม่ → พาไปเพิ่มรุ่น | ถ้ามี serial ซ้ำ → ถามว่าจะ "อัปเดต" หรือ "ข้าม"</li>
+        <li><strong>ยืนยันการทำงาน</strong> - ถ้ามีการเปลี่ยนเจ้าของเครื่อง ระบบจะเตือนและให้ยืนยันอีกครั้ง</li>
+        <li><strong>เสร็จสิ้น</strong> - แสดงสรุปผล: นำเข้าใหม่กี่รายการ, อัปเดตกี่รายการ, ข้ามกี่รายการ</li>
       </ol>
       <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top: 16px; padding: 16px; background: #f8fafc; border-radius: 8px;">
         <input id="file" type="file" accept=".xlsx" style="flex: 1; min-width: 240px; padding: 10px; border: 2px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
@@ -106,11 +106,13 @@
     </div>
   </div>
 
-  <script src="/admin/js/admin.js"></script>
+  <script src="/js/dist/admin.js"></script>
   <script>
     const fileInput = document.getElementById("file");
     const outEl = document.getElementById("out");
     const uploadBtn = document.getElementById("upload");
+    let currentFile = null;
+    let duplicatesData = null;
     
     document.getElementById("upload").onclick = async () => {
       const f = fileInput.files[0];
@@ -119,10 +121,11 @@
         return;
       }
       
+      currentFile = f;
       outEl.textContent = "⏳ กำลังนำเข้าข้อมูล กรุณารอสักครู่...\n\nระบบกำลังตรวจสอบและบันทึกข้อมูล";
       uploadBtn.disabled = true;
       
-      const r = await adminImportExcel(f);
+      const r = await adminImportExcel(f, "confirm");
       
       uploadBtn.disabled = false;
       
@@ -150,12 +153,171 @@
         return;
       }
       
+      // ถ้าต้องการยืนยันการอัปเดตข้อมูลซ้ำ
+      if (!r.ok && r.needConfirmation) {
+        duplicatesData = r.duplicates;
+        showDuplicatesConfirmation(r);
+        return;
+      }
+      
       if (r.ok) {
-        outEl.textContent = "✅ นำเข้าข้อมูลสำเร็จ!\n\n" + JSON.stringify(r, null, 2);
+        displaySuccessResult(r);
       } else {
         outEl.textContent = "❌ ไม่สามารถนำเข้าข้อมูลได้\n\n" + JSON.stringify(r, null, 2);
       }
     };
+    
+    function showDuplicatesConfirmation(data) {
+      let message = `⚠️ พบข้อมูลซ้ำ ${data.duplicates.length} รายการ\n\n`;
+      
+      // คำเตือนพิเศษถ้ามีการเปลี่ยนเจ้าของเครื่อง
+      if (data.ownerChanges > 0) {
+        message += `🚨 คำเตือนสำคัญ: มีการเปลี่ยนเจ้าของเครื่อง ${data.ownerChanges} รายการ!\n`;
+        message += `   (customer_id เปลี่ยนแปลง - กรุณาตรวจสอบอย่างละเอียด)\n\n`;
+      }
+      
+      message += `📊 สรุป:\n`;
+      message += `   - รายการใหม่ที่จะนำเข้า: ${data.newRecords} รายการ\n`;
+      message += `   - รายการซ้ำที่ต้องตัดสินใจ: ${data.duplicates.length} รายการ\n`;
+      if (data.ownerChanges > 0) {
+        message += `   - ⚠️ เปลี่ยนเจ้าของเครื่อง: ${data.ownerChanges} รายการ\n`;
+      }
+      message += `   - รายการทั้งหมด: ${data.total} รายการ\n\n`;
+      message += `🔄 รายการที่ซ้ำ:\n`;
+      
+      data.duplicates.slice(0, 10).forEach(dup => {
+        message += `\n📌 แถว ${dup.rowNo}: ${dup.serial_number}`;
+        if (dup.customerIdChanged) {
+          message += ` 🚨 เปลี่ยนเจ้าของ!`;
+        }
+        message += `\n`;
+        message += `   เจ้าของเดิม: Customer ID = ${dup.existing.customer_id || "ไม่มี"}\n`;
+        message += `   เจ้าของใหม่: Customer ID = ${dup.new.customer_id || "ไม่มี"}\n`;
+        message += `   ข้อมูลเดิม: SKU_Bambu=${dup.existing.sku_bambu || "ว่าง"}, SKU_3D=${dup.existing.sku_3d || "ว่าง"}, Note=${dup.existing.note || "ว่าง"}\n`;
+        message += `   ข้อมูลใหม่: SKU_Bambu=${dup.new.sku_bambu || "ว่าง"}, SKU_3D=${dup.new.sku_3d || "ว่าง"}, Note=${dup.new.note || "ว่าง"}\n`;
+      });
+      
+      if (data.duplicates.length > 10) {
+        message += `\n... และอีก ${data.duplicates.length - 10} รายการ\n`;
+      }
+      
+      message += `\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+      message += `\n❓ คุณต้องการทำอย่างไร?\n`;
+      if (data.ownerChanges > 0) {
+        message += `⚠️ หมายเหตุ: ถ้าเลือก "อัปเดต" จะมีการเปลี่ยนเจ้าของเครื่อง!\n`;
+      }
+      message += `\n`;
+      
+      outEl.textContent = message;
+      
+      // สร้างปุ่มเลือก
+      const buttonContainer = document.createElement("div");
+      buttonContainer.style.cssText = "display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;";
+      buttonContainer.id = "actionButtons";
+      
+      const updateBtn = document.createElement("button");
+      updateBtn.textContent = data.ownerChanges > 0 
+        ? `🔄 อัปเดตข้อมูล (⚠️ รวมเปลี่ยนเจ้าของ ${data.ownerChanges} รายการ)`
+        : "🔄 อัปเดตข้อมูลซ้ำทั้งหมด";
+      updateBtn.style.cssText = `flex: 1; min-width: 200px; padding: 12px 24px; background: ${data.ownerChanges > 0 ? '#dc2626' : '#f59e0b'}; color: white; border: none; border-radius: 6px; font-size: 15px; font-weight: 500; cursor: pointer;`;
+      updateBtn.onmouseover = () => updateBtn.style.background = data.ownerChanges > 0 ? '#b91c1c' : '#d97706';
+      updateBtn.onmouseout = () => updateBtn.style.background = data.ownerChanges > 0 ? '#dc2626' : '#f59e0b';
+      updateBtn.onclick = () => {
+        if (data.ownerChanges > 0) {
+          const confirmOwnerChange = confirm(
+            `⚠️ คำเตือนสำคัญ!\n\n` +
+            `การอัปเดตนี้จะเปลี่ยนเจ้าของเครื่อง ${data.ownerChanges} รายการ\n` +
+            `(customer_id จะถูกเปลี่ยนแปลง)\n\n` +
+            `คุณแน่ใจหรือไม่ที่จะดำเนินการต่อ?`
+          );
+          if (!confirmOwnerChange) return;
+        }
+        handleUpdateMode("update");
+      };
+      
+      const skipBtn = document.createElement("button");
+      skipBtn.textContent = "⏭️ ข้ามข้อมูลซ้ำ (import เฉพาะรายการใหม่)";
+      skipBtn.style.cssText = "flex: 1; min-width: 200px; padding: 12px 24px; background: #3b82f6; color: white; border: none; border-radius: 6px; font-size: 15px; font-weight: 500; cursor: pointer;";
+      skipBtn.onmouseover = () => skipBtn.style.background = "#2563eb";
+      skipBtn.onmouseout = () => skipBtn.style.background = "#3b82f6";
+      skipBtn.onclick = () => handleUpdateMode("skip");
+      
+      const cancelBtn = document.createElement("button");
+      cancelBtn.textContent = "❌ ยกเลิก";
+      cancelBtn.style.cssText = "padding: 12px 24px; background: #6b7280; color: white; border: none; border-radius: 6px; font-size: 15px; font-weight: 500; cursor: pointer;";
+      cancelBtn.onmouseover = () => cancelBtn.style.background = "#4b5563";
+      cancelBtn.onmouseout = () => cancelBtn.style.background = "#6b7280";
+      cancelBtn.onclick = () => {
+        outEl.textContent = "❌ ยกเลิกการนำเข้าข้อมูล";
+        buttonContainer.remove();
+      };
+      
+      buttonContainer.appendChild(updateBtn);
+      buttonContainer.appendChild(skipBtn);
+      buttonContainer.appendChild(cancelBtn);
+      
+      outEl.parentElement.insertBefore(buttonContainer, outEl.nextSibling);
+    }
+    
+    async function handleUpdateMode(mode) {
+      // ลบปุ่มเลือก
+      const buttons = document.getElementById("actionButtons");
+      if (buttons) buttons.remove();
+      
+      outEl.textContent = mode === "update" 
+        ? "⏳ กำลังอัปเดตข้อมูล กรุณารอสักครู่..." 
+        : "⏳ กำลังนำเข้าเฉพาะรายการใหม่ กรุณารอสักครู่...";
+      
+      uploadBtn.disabled = true;
+      
+      const r = await adminImportExcel(currentFile, mode);
+      
+      uploadBtn.disabled = false;
+      
+      if (!r.ok && r.error === "UNAUTHORIZED") {
+        location.href = "/admin/login.html";
+        return;
+      }
+      
+      if (r.ok) {
+        displaySuccessResult(r);
+      } else {
+        outEl.textContent = "❌ ไม่สามารถนำเข้าข้อมูลได้\n\n" + JSON.stringify(r, null, 2);
+      }
+    }
+    
+    function displaySuccessResult(r) {
+      let message = "✅ นำเข้าข้อมูลสำเร็จ!\n\n";
+      message += `📊 สรุปผลการนำเข้า:\n`;
+      message += `   - รายการทั้งหมด: ${r.total || (r.imported + (r.updated || 0) + (r.skipped || 0))} รายการ\n`;
+      message += `   - นำเข้าใหม่: ${r.imported} รายการ\n`;
+      
+      if (r.updated > 0) {
+        message += `   - อัปเดตข้อมูลเดิม: ${r.updated} รายการ\n`;
+        if (r.updatedDetails && r.updatedDetails.length > 0) {
+          message += `\n🔄 รายการที่อัปเดต:\n`;
+          r.updatedDetails.forEach(item => {
+            message += `   - แถว ${item.rowNo}: ${item.serial_number}\n`;
+          });
+        }
+      }
+      
+      if (r.skipped > 0) {
+        message += `   - ข้ามรายการซ้ำ: ${r.skipped} รายการ\n\n`;
+        message += `🔄 รายการที่ข้าม (มีในระบบแล้ว):\n`;
+        if (r.skippedDetails && r.skippedDetails.length > 0) {
+          r.skippedDetails.forEach(item => {
+            message += `   - แถว ${item.rowNo}: ${item.serial_number}\n`;
+          });
+        }
+      }
+      
+      if (r.message) {
+        message += `\n💬 ${r.message}`;
+      }
+      
+      outEl.textContent = message;
+    }
   </script>
 </body>
 </html>
